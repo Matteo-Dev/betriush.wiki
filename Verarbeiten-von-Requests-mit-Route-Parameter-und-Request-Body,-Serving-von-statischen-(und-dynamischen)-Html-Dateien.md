@@ -1,5 +1,3 @@
-# Verarbeiten von Requests mit Route-Parameter und Request-Body, Serving von statischen (und dynamischen) Html-Dateien
-
 Routes (z.B. “/index”, “/home”, …) werden in sogenannten Controller-Klassen (markiert mit der `@Controller` Annotation), über `@<Request-Type>Mapping(<Route>)` Annotations mit Funktionen verknüpft.
 
 Um so z.B. ein Get-Request auf der Route <Route> zu verarbeiten, muss eine Funktion der entsprechenden Controller-Klasse mit der Annotation `@GetMapping(”<Route>”)` verstehen werden. Analog funktioniert es für Post-Requests mit `@PostMapping(”<Route>”)`.
