@@ -22,7 +22,7 @@ public class GreetingController {
 }
 ```
 
-In beiden Fällen mit einem Get-, bzw. Post-Request auf die Route `/greeting` antwortet der Server in diesem Fall also mit der Zeichenfolge “greeting” (außer `thymeleaf` ist installiert und aktiviert - ist beim letzten Commit von betriush der Fall, aber dazu später mehr).
+In beiden Fällen mit einem Get-, bzw. Post-Request auf die Route `/greeting` antwortet der Server in diesem Fall also mit der Zeichenfolge “greeting” (außer `thymeleaf` ist installiert und aktiviert - das ist beim letzten Commit von betriush der Fall. Dann muss als Annotation-Parameter zusätzlich `produces = "text/plain"` eingefügt werden. Also wird `@GetMapping(”greeting”)` zu `@GetMapping(”greeting”, produces=”text/plain”)`. Zudem muss noch die Annotation `@ResponseBody` hinzugefügt werden.)
 
 Nun müssen bei den meisten Requests jedoch noch zusätzlich Daten übertragen werden. Dies geschieht in den häufigsten Fällen über Route-Parameter oder einen Request-Body. 
 
@@ -60,4 +60,52 @@ Wer schon einmal mit Javascript, bzw. Typescript gearbeitet hat, versteht dieses
 
 Genau das ermöglicht Spring. 
 
-Um zunächst jedoch
+Um mit dem obigen JSON-Objekt in unserem Java-Backend einfach hantieren zu können, wollen wir mit diesem so umgehen können, als wäre es ein Objekt (also eine Instanz) der folgenden Klasse `Smash`
+
+```java
+public class Smash {
+		private final String smash;
+		private final int smashCounter;
+		private final boolean smashable;
+
+		public Smash(String smash, int smashCounter, boolean smashable){
+				this.smash = smash;
+				this.smashCounter = smashCounter;
+				this.smashable = smashable;
+		}
+
+		public String getSmash() { return smash; }
+		public int getSmashCounter() { return smashCounter; }
+		public boolean smashable() { return smashable; }
+
+		@Override
+    public String toString() {
+        return "Smash{" +
+                "smash='" + smash + '\'' +
+                ", smashCounter=" + smashCounter +
+                ", smashable=" + smashable +
+                '}';
+    }
+}
+```
+
+Um nun tatsächlich einen Request-Body auf obige Art verarbeiten zu können, erstellen wir (der Übersichtlichkeit halber) eine neue Controller Klasse. Diese beinhaltet einen Handler für Post-Requests auf /smash. Um den zugehörigen Request-Body als Smash-Objekt behandeln zu können, muss ein Parameter des Typs Smash mit beliebigem Namen (hier body) mit der `@RequestBody` Annotation versehen werden.
+
+```java
+@Controller
+public class SmashController {
+
+    @PostMapping("/smash", produces="text/plain")
+		@ResponseBody
+    public String smash(@RequestBody Smash body){
+				System.out.println(body);
+        return "Get smashed";
+    }
+}
+```
+
+Nun möchte man ja nicht nur die ganze Zeit mit einer einfachen Zeichenkette auf ein Request antworten, sondern gerade bei Post-Requests mit einem Response-Body oder bei Get-Requests mit einer HTML-Datei.
+
+# Auf ein Request mit einem Response-Body antworten
+
+Ist Thymeleaf installiert und aktiviert, so versucht Spring (sofern keine @ResponseBody Annotation mit der Handling-Methode verknüpft ist) automatisch
