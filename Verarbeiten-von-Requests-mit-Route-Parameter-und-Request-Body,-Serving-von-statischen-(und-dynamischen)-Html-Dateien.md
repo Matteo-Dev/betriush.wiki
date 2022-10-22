@@ -108,4 +108,44 @@ Nun möchte man ja nicht nur die ganze Zeit mit einer einfachen Zeichenkette auf
 
 # Auf ein Request mit einem Response-Body antworten
 
-Ist Thymeleaf installiert und aktiviert, so versucht Spring (sofern keine @ResponseBody Annotation mit der Handling-Methode verknüpft ist) automatisch
+Ist Thymeleaf installiert und aktiviert, so versucht Spring (sofern keine `@ResponseBody` Annotation mit der Handling-Methode verknüpft ist) automatisch eine Template-Datei mit dem Dateinamen, der dem zurückgegebenen String der Methods gleicht, zu laden. Dabei muss eine solche Datei im Verzeichnis `../resources/templates` vorliegen. Hierzu allerdings mehr im nächsten Abschnitt.
+
+Damit nun dieser Automatismus nicht passiert, muss die entsprechende Handling-Methode mit einer `@ResponseBody` Annotation versehen werden (siehe letztes Beispiel aus dem vorausgegangenen Abschnitt). Dann antwortet der Server eben mit genau dem Objekt, das zurückgegeben wird. Um das Beispiel SmashController wieder aufzugreifen:
+
+```java
+@Controller
+public class SmashController {
+
+    @PostMapping("/smash", produces="text/plain")
+		@ResponseBody
+    public String smash(@RequestBody Smash body){
+				System.out.println(body);
+        return "Get smashed";
+    }
+}
+```
+
+Hier antwortet der Server auf eine Post-Request auf `/smash` mit der Zeichenfolge “Get smashed”. 
+
+Alternativ möchte man allerdings häufig (gerade bei Post-Requests) ein ganzes JSON-Objekt als Antwort zurückschicken, v.a. wenn man unkompliziert mehrere verschiedene Informationen gleichzeitig übermitteln möchte. Auch hier ist das Konzept von Spring sehr ähnlich zu dem, mit welchem ein Request-Body verarbeitet wird. Um z.B. im obigen Beispiel an Stelle eines Strings mit einem JSON-Objekt nach dem Schema der Klasse Smash zu antworten, muss die smash Methode wie folgt modifiziert werden:
+
+```java
+@Controller
+public class SmashController {
+
+    @PostMapping("/smash", produces="application/json")
+		@ResponseBody
+    public Smash smash(@RequestBody Smash body){
+				System.out.println(body);
+        return body;
+    }
+}
+```
+
+In diesem Fall antwortet der Server auf eine Post-Request auf /smash, der ein Request-Body angehängt ist, genau mit diesem Request-Body. 
+
+Dieses Prinzip lässt sich dann ganz einfach auf jedes andere Schema, also jede andere Klasse übertragen.
+
+# HTML-Rendering mit Thymeleaf
+(in the making)
+Mehr zu Thymeleaf in der zugehörigen Dokumentation: [https://www.thymeleaf.org/doc/articles/standarddialect5minutes.html](https://www.thymeleaf.org/doc/articles/standarddialect5minutes.html)
